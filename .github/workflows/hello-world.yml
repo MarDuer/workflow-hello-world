@@ -1,0 +1,45 @@
+name: hello-world
+
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hello world action step
+        run: echo "Hello, world!"
+      - name: check out repository
+        uses: actions/checkout@v6
+      - name: Install Tooling
+        run: |
+          sudo apt-get update
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          uv --version
+          uv venv --python 3.14.2 --managed-python
+          source .venv/bin/activate
+          python --version
+      - name: Gesamten GitHub-Kontext ausgeben
+        env:
+            GITHUB_CONTEXT: ${{ toJson(github) }}
+        run: echo "$GITHUB_CONTEXT"
+        # Warnung: Der 'github'-Kontext enthält sensible Daten wie z.B. das GITHUB_TOKEN,
+        # die von GitHub automatisch maskiert werden sollten, aber Vorsicht ist geboten.
+      - name: Job-Kontext ausgeben
+        env:
+            JOB_CONTEXT: ${{ toJson(job) }}
+        run: echo "$JOB_CONTEXT"
+
+      - name: Runner-Kontext ausgeben
+        env:
+            RUNNER_CONTEXT: ${{ toJson(runner) }}
+        run: echo "$RUNNER_CONTEXT"
+
+      - name: Alle Standard-Umgebungsvariablen anzeigen
+        run: |
+            echo "Auflistung aller verfügbarer Umgebungsvariablen:"
+            env | sort
+      - name: Hello Python Script
+        run: |
+          source .venv/bin/activate
+          python hello-world.py
+
